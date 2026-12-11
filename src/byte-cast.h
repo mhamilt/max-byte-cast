@@ -1,5 +1,5 @@
 //
-//  byte-cast.hpp
+//  byte-cast.h
 //  max-external
 //
 //  Created by mhamilt7 on 04/07/2021.
@@ -9,6 +9,8 @@
 #define byte_cast_h
 
 #include <stdio.h>
+#include <stdbool.h>
+#include <string.h>
 #include "ext.h"
 #include "ext_obex.h"
 #include "buffer.h"
@@ -43,4 +45,4 @@ float bytesToFloat  (short argc, t_atom* argv, bool littleEndian);
 double bytesToDouble  (short argc, t_atom* argv, bool littleEndian);
 //------------------------------------------------------------------------------
 
-#endif /* byte_cast_hpp */
+#endif /* byte_cast_h */
