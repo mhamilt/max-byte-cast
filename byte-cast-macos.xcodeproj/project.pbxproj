@@ -57,10 +57,10 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 2FBBEAE008F335360078DB84 /* Build configuration list for PBXNativeTarget "max-external" */;
 			buildPhases = (
-				589FD427242A26FE00C7C9DC /* ShellScript */,
+				589FD427242A26FE00C7C9DC /* Check Max SDK Script */,
 				2FBBEADA08F335360078DB84 /* Sources */,
 				2FBBEADF08F335360078DB84 /* Rez */,
-				588B520B2692619700935F2C /* Post Script */,
+				588B520B2692619700935F2C /* Install Script */,
 			);
 			buildRules = (
 			);
@@ -78,6 +78,11 @@
 			isa = PBXProject;
 			attributes = {
 				LastUpgradeCheck = 1130;
+				TargetAttributes = {
+					2FBBEAD608F335360078DB84 = {
+						ProvisioningStyle = Manual;
+					};
+				};
 			};
 			buildConfigurationList = 2FBBEACF08F335010078DB84 /* Build configuration list for PBXProject "byte-cast-macos" */;
 			compatibilityVersion = "Xcode 3.2";
@@ -109,7 +114,7 @@
 /* End PBXRezBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
-		588B520B2692619700935F2C /* Post Script */ = {
+		588B520B2692619700935F2C /* Install Script */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -118,16 +123,16 @@
 			);
 			inputPaths = (
 			);
-			name = "Post Script";
+			name = "Install Script";
 			outputFileListPaths = (
 			);
 			outputPaths = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/bash;
-			shellScript = "#codesign --force --deep -s \"Developer ID Application: Matthew Hamilton (XZ388CS8AV)\" \"${DSTROOT}/${WRAPPER_NAME}\"\n#echo $WRAPPER_NAME\n#cd \"${DSTROOT}/../../\"\n#zip -r byte-cast.zip byte-cast -x \"*.DS_Store\"\ncp -r \"max-package/byte-cast\" \"${HOME}/Documents/Max 8/Packages\"\ncp -r \"max-package/byte-cast\" \"${HOME}/Documents/Max 9/Packages\"\n";
+			shellScript = "rm -r \"${HOME}/Documents/Max 9/Packages/${PRODUCT_NAME}\"\ncp -r \"${PROJECT_DIR}/max-package/${PRODUCT_NAME}\" \"${HOME}/Documents/Max 9/Packages\"\n";
 		};
-		589FD427242A26FE00C7C9DC /* ShellScript */ = {
+		589FD427242A26FE00C7C9DC /* Check Max SDK Script */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -136,13 +141,14 @@
 			);
 			inputPaths = (
 			);
+			name = "Check Max SDK Script";
 			outputFileListPaths = (
 			);
 			outputPaths = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "# Type a script or drag a script file from your workspace to insert its path.\n\nif [[ ! \"$(ls -A max-sdk-base)\" ]]; then git submodule update --init;fi\n\n";
+			shellScript = "if [[ ! \"$(ls -A max-sdk-base)\" ]]; then git submodule update --init;fi\n\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 
@@ -238,12 +244,13 @@
 				CLANG_ENABLE_OBJC_ARC = YES;
 				CLANG_ENABLE_OBJC_WEAK = YES;
 				CLANG_WARN_PRIVATE_MODULE = NO;
+				CODE_SIGN_IDENTITY = "";
+				CODE_SIGN_STYLE = Manual;
 				COPY_PHASE_STRIP = NO;
 				CURRENT_PROJECT_VERSION = 1.0.0;
-				DSTROOT = "$(PROJECT_DIR)";
+				ENABLE_HARDENED_RUNTIME = YES;
 				GCC_OPTIMIZATION_LEVEL = 0;
 				GCC_PREFIX_HEADER = "$(C74SUPPORT)/max-includes/macho-prefix.pch";
-				INSTALL_PATH = "max-package/byte-cast/externals";
 				MACOSX_DEPLOYMENT_TARGET = 10.13;
 				MARKETING_VERSION = 1.0.0;
 				ONLY_ACTIVE_ARCH = NO;
@@ -268,11 +275,12 @@
 				CLANG_ENABLE_OBJC_ARC = YES;
 				CLANG_ENABLE_OBJC_WEAK = YES;
 				CLANG_WARN_PRIVATE_MODULE = NO;
+				CODE_SIGN_IDENTITY = "";
+				CODE_SIGN_STYLE = Manual;
 				COPY_PHASE_STRIP = NO;
 				CURRENT_PROJECT_VERSION = 1.0.0;
-				DSTROOT = "$(PROJECT_DIR)";
+				ENABLE_HARDENED_RUNTIME = YES;
 				GCC_PREFIX_HEADER = "$(C74SUPPORT)/max-includes/macho-prefix.pch";
-				INSTALL_PATH = "max-package/byte-cast/externals";
 				MACOSX_DEPLOYMENT_TARGET = 10.13;
 				MARKETING_VERSION = 1.0.0;
 				ONLY_ACTIVE_ARCH = NO;

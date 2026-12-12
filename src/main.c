@@ -78,8 +78,8 @@ typedef struct _MaxExternalObject
     t_object  x_obj;
     t_symbol* x_arrayname;
     t_atom* outputList;
-    /// Number of atoms in the output list
-    size_t outputListSize;
+    size_t outputListSize; /// Number of atoms in the output list
+    bool byteOutputLittleEndian;
     void*  outlet;
     FormatDescriptor* outputListElementFormats;
 } MaxExternalObject;
@@ -114,6 +114,10 @@ void* myExternalConstructor(t_symbol *s, long argc, t_atom *argv)
     maxObjectPtr->outputList = NULL;
     maxObjectPtr->outputListSize = argc;
     maxObjectPtr->outputListElementFormats = listAtomFormats;
+    maxObjectPtr->byteOutputLittleEndian = false;
+    
+    if (argc == 1 && listAtomFormats[0].type == BYTE_OUT)
+        maxObjectPtr->byteOutputLittleEndian = listAtomFormats[0].littleEndian;
     //--------------------------------------------------------------------------
     long numAllocatedAtoms;
     char memoryWasAllocated;
@@ -177,6 +181,8 @@ void inletAssistant(MaxExternalObject* maxObjectPtr,
                 case 0:
                     sprintf(dstString, "list:list of bytes");
                     break;
+                case 1:
+                    sprintf(dstString, "int: 1 or 0 toggles endianness of byte output");
                 default:
                     sprintf(dstString, "some other inlet");
             }
@@ -303,13 +309,16 @@ void onList(MaxExternalObject* maxObjectPtr,
     }
         
     outlet_list(maxObjectPtr->outlet, NULL, numAtoms, maxObjectPtr->outputList);
+
+    if(byteOffset < argc)
+        onList(maxObjectPtr, s, argc-byteOffset, argv + byteOffset);
 }
 //------------------------------------------------------------------------------
 void onInt (MaxExternalObject* maxObjectPtr, t_atom_long intIn)
 {
-    t_atom longAtom[1];
-    atom_setlong(longAtom, intIn);
-    onList(maxObjectPtr, NULL, 1, longAtom);
+    t_atom byteAtoms[8];
+    intToByteAtoms(intIn, &byteAtoms, maxObjectPtr->byteOutputLittleEndian);
+    outlet_list(maxObjectPtr->outlet, NULL, 8, byteAtoms);
 }
 //------------------------------------------------------------------------------
 /// This gets called when we receive a float
@@ -317,16 +326,9 @@ void onInt (MaxExternalObject* maxObjectPtr, t_atom_long intIn)
 /// @param floatIn
 void onFloat(MaxExternalObject* maxObjectPtr, double floatIn)
 {
-    t_atom floatAtom[1];
-    atom_setfloat(floatAtom, floatIn);
-    onList(maxObjectPtr, NULL, 1, floatAtom);
-}
-
-//------------------------------------------------------------------------------
-
-void onPrintMessage(MaxExternalObject* x)
-{
-    post("Print some info about the object\n");
+    t_atom byteAtoms[8];
+    floatToByteAtoms(floatIn, &byteAtoms, maxObjectPtr->byteOutputLittleEndian);
+    outlet_list(maxObjectPtr->outlet, NULL, 8, byteAtoms);
 }
 
 //------------------------------------------------------------------------------
@@ -345,7 +347,7 @@ void onAnyMessage(MaxExternalObject* maxObjectPtr, t_symbol *s, long argc, t_ato
 
 void toggleEndianness(MaxExternalObject *maxObjectPtr, long n)
 {
-//    maxObjectPtr->outputListElementFormats[i].littleEndian = (bool)n;
+    maxObjectPtr->byteOutputLittleEndian = (n==0);
 }
 
 //------------------------------------------------------------------------------
@@ -358,7 +360,6 @@ void coupleMethodsToExternal( t_class* c)
     class_addmethod(c, (method)onFloat, "float", A_FLOAT, 0);
     class_addmethod(c, (method)onInt, "int", A_LONG, 0);
     class_addmethod(c, (method)inletAssistant,"assist", A_CANT,0);
-    class_addmethod(c, (method)onPrintMessage, "print", 0);
     class_addmethod(c, (method)onAnyMessage, "anything", A_GIMME, 0);
     class_addmethod(c, (method)toggleEndianness, "in1", A_LONG, 0);
 }
@@ -397,6 +398,22 @@ bool parseFormat(FormatDescriptor* x, const char* format)
     valid = true;
     switch (format[0])
     {
+        case 'b':
+            x->type = BYTE_OUT;
+            for(int i = 1; i < strlen(format); i++)
+                switch (format[i])
+                {
+                    case '<':
+                        x->littleEndian = true;
+                        break;
+                    case '>':
+                        x->littleEndian = false;
+                        break;
+                    default:
+                        x->type = INVALID_OUT;
+                        break;
+                }
+            break;
         case 'h':
             x->type = INT16_OUT;
             for(int i = 1; i < strlen(format); i++)
@@ -485,8 +502,20 @@ bool parseFormat(FormatDescriptor* x, const char* format)
         case 'f':
             x->type = FLOAT_OUT;
             for(int i = 1; i < strlen(format); i++)
-                x->type = INVALID_OUT;
-            
+            {
+                switch (format[i])
+                {
+                    case '<':
+                        x->littleEndian = true;
+                        break;
+                    case '>':
+                        x->littleEndian = false;
+                        break;
+                    default:
+                        x->type = INVALID_OUT;
+                        break;
+                }
+            }
             break;
         case 'c':
             x->type = CHAR_OUT;

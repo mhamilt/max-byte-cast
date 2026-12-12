@@ -11,25 +11,22 @@
 
 // Name & Version
 PRODUCT_NAME = byte-cast
-
-PRODUCT_BUNDLE_IDENTIFIER = com.cycling74.byte-cast
+PRODUCT_VERSION = 1.0.0
+PRODUCT_BUNDLE_IDENTIFIER = com.cycling74.$(PRODUCT_NAME)
+ARCHS = $(ARCHS_STANDARD)
 
 // Paths
-C74SUPPORT = max-sdk-base/c74support
+C74SUPPORT = $(PROJECT_DIR)/max-sdk-base/c74support
 HEADER_SEARCH_PATHS = "$(C74SUPPORT)/max-includes" "$(C74SUPPORT)/msp-includes" "$(C74SUPPORT)/jit-includes"
 FRAMEWORK_SEARCH_PATHS = "$(C74SUPPORT)/max-includes" "$(C74SUPPORT)/msp-includes" "$(C74SUPPORT)/jit-includes"
-DSTROOT = max-package/byte-cast/externals/
+DSTROOT = $(PROJECT_DIR)
 // (This next path is relative to DSTROOT)
-INSTALL_PATH = ./
+INSTALL_PATH = max-package/byte-cast/externals
 
 
 // Special Files
-GCC_PREFIX_HEADER = $(C74SUPPORT)/max-includes/macho-prefix.pch
+GCC_PREFIX_HEADER = "$(C74SUPPORT)/max-includes/macho-prefix.pch"
 INFOPLIST_FILE = src/Info.plist
-
-
-// Architecture and Deployment
-ARCHS = $(ARCHS_STANDARD)
 
 // The following section sets the Mac SDK version to be used.
 // For most projects this has little to no impact because there are no direct dependencies on OS function calls.

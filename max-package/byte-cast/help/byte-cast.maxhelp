@@ -116,7 +116,7 @@
 									"numoutlets" : 1,
 									"outlettype" : [ "list" ],
 									"patching_rect" : [ 296.0, 270.0, 73.0, 22.0 ],
-									"text" : "byte-cast li<"
+									"text" : "byte-cast l<"
 								}
 
 							}
@@ -456,7 +456,7 @@
 									"numoutlets" : 1,
 									"outlettype" : [ "list" ],
 									"patching_rect" : [ 428.417747497558594, 199.0, 74.0, 22.0 ],
-									"text" : "byte-cast uh"
+									"text" : "byte-cast hu"
 								}
 
 							}
@@ -481,7 +481,7 @@
 									"numoutlets" : 1,
 									"outlettype" : [ "list" ],
 									"patching_rect" : [ 164.917747497558594, 199.0, 70.0, 22.0 ],
-									"text" : "byte-cast ui"
+									"text" : "byte-cast du"
 								}
 
 							}
@@ -814,30 +814,6 @@
 						"subpatcher_template" : "",
 						"showontab" : 1,
 						"boxes" : [ 							{
-								"box" : 								{
-									"id" : "obj-16",
-									"maxclass" : "toggle",
-									"numinlets" : 1,
-									"numoutlets" : 1,
-									"outlettype" : [ "int" ],
-									"parameter_enable" : 0,
-									"patching_rect" : [ 346.417747497558594, 371.0, 24.0, 24.0 ]
-								}
-
-							}
-, 							{
-								"box" : 								{
-									"bubble" : 1,
-									"id" : "obj-10",
-									"maxclass" : "comment",
-									"numinlets" : 1,
-									"numoutlets" : 0,
-									"patching_rect" : [ 383.417747497558594, 371.0, 133.0, 24.0 ],
-									"text" : "Toggle Endianness"
-								}
-
-							}
-, 							{
 								"box" : 								{
 									"id" : "obj-11",
 									"maxclass" : "message",

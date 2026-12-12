@@ -9,9 +9,9 @@
 //------------------------------------------------------------------------------
 t_symbol* bytesToSymbol(short argc, t_atom* argv)
 {
-    char text[MaxAtomLength];
+    char text[MaxSymbolLength];
     
-    int length = (argc >= MaxAtomLength) ? MaxAtomLength-1 : argc;
+    int length = (argc >= MaxSymbolLength) ? MaxSymbolLength-1 : argc;
     
     for (int i = 0; i < length; i++)
     {
@@ -110,14 +110,14 @@ uint64_t  bytesToUInt    (short argc, t_atom* argv, bool littleEndian)
     {
         case 2:
         {
-            int16_t value;
+            uint16_t value;
             memcpy(&value, bytes, sizeof(value));
             outputValue = value;
             break;
         }
         case 4:
         {
-            int32_t value;
+            uint32_t value;
             memcpy(&value, bytes, sizeof(value));
             outputValue = value;
             break;
@@ -178,3 +178,24 @@ double bytesToDouble  (short argc, t_atom* argv, bool littleEndian)
     return value;
 }
 //------------------------------------------------------------------------------
+void intToByteAtoms(long longVal, t_atom (*byteAtoms)[8], bool isLittleEndian)
+{
+    uint64_t bytes;
+    memcpy(&bytes, &longVal, sizeof(bytes));
+    for (int i = 0; i < 8; i++) {
+        int shift = ((isLittleEndian) ? (i * 8) : (7 - i) * 8);
+        long byteVal = (bytes >> shift) & 0xFF;
+        atom_setlong(&((*byteAtoms)[i]), byteVal);
+    }
+}
+//------------------------------------------------------------------------------
+void floatToByteAtoms(double floatVal, t_atom (*byteAtoms)[8], bool isLittleEndian)
+{
+    uint64_t bytes;
+    memcpy(&bytes, &floatVal, sizeof(bytes));
+    for (int i = 0; i < 8; i++) {
+        int shift = ((isLittleEndian) ? (i * 8) : (7 - i) * 8);
+        long byteVal = (bytes >> shift) & 0xFF;
+        atom_setlong(&((*byteAtoms)[i]), byteVal);
+    }
+}

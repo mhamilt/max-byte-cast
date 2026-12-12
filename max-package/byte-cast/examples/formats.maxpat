@@ -153,7 +153,7 @@
 					"numoutlets" : 1,
 					"outlettype" : [ "list" ],
 					"patching_rect" : [ 428.417747497558594, 199.0, 74.0, 22.0 ],
-					"text" : "byte-cast uh"
+					"text" : "byte-cast hu"
 				}
 
 			}
@@ -179,7 +179,7 @@
 					"numoutlets" : 1,
 					"outlettype" : [ "list" ],
 					"patching_rect" : [ 164.917747497558594, 199.0, 70.0, 22.0 ],
-					"text" : "byte-cast ui"
+					"text" : "byte-cast du"
 				}
 
 			}
